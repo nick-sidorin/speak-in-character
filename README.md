@@ -31,12 +31,6 @@ The portable build is unsigned. Windows SmartScreen or Chrome may display downlo
 <img width="262" height="201" alt="Screenshot 2026-11-08 163426" src="https://github.com/user-attachments/assets/9306814f-05bb-415b-a326-58ed21419447" />
 <img width="218" height="135" alt="Screenshot 2026-11-08 163504" src="https://github.com/user-attachments/assets/98ab9e35-4487-4207-b57c-37a0fac5dab1" />
 
-### In game example with the overlay
-<img width="100%" alt="Screenshot 2026-11-08 163318" src="https://github.com/user-attachments/assets/6ee4d108-cab2-4de7-ab83-4c19acbc5aef" />
-
-
-
-
 ## First stable release
 
 Version 1.0.0 brings together the owner-tested compact editor, independent transparent HUD, persistent tray behavior, local recording archive, five interface languages, configurable hotkeys and the approved elven microphone icon. Recordings and draft text stay under your control: the app never sends messages to games automatically.
@@ -45,95 +39,12 @@ Development previews remain available from the named artifact on their specific 
 
 ## How it works
 
-**Square icon and native sizing (v0.13.5):** use a full square blue background,
-removing the rounded tile's black corners. On Windows, the native editor now
-loads the multi-size ICO directly so the caption/taskbar receive small/large
-icons at their system sizes instead of both receiving the 512px PNG. The
-approved elven-face/microphone design and existing tray icon remain.
+1. **Record:** hold the push-to-talk shortcut, speak naturally in one or more languages, then release it. Very short taps and near-silent longer recordings are discarded locally.
+2. **Transcribe:** using your OpenAI API key, `gpt-4o-transcribe` converts the recording into text in its original language(s), without translating or styling it.
+3. **Rewrite:** `gpt-4.1-mini` turns the transcript into a natural message in your chosen reply language, using the optional speech preset and additional context. Your meaning comes first; additional context takes precedence over conflicting preset instructions.
+4. **Review and paste:** the result appears in the editor and is automatically copied to your clipboard. You can edit the text or retry the rewrite before manually pasting and sending it in your game or chat.
 
-**Approved app icon (v0.13.4):** the executable, native editor and startup
-screen now use the owner-approved white microphone inside an elven face
-on a blue tile. Preserve the selected face/ears, bold strokes, softly pointed
-chin and lowered capsule. The existing tray microphone is unchanged.
-
-**Editor spacing fix (v0.13.3):** remove duplicate header/footer padding in
-the production bundle. Explicit Mantine content padding/min-height keeps
-the scrolling pane between tabs and footer regardless of CSS chunk order.
-The owner confirmed that 0.13.2 no longer shows the grey HUD backing.
-
-**Window defaults and focus follow-up (v0.13.2):** a new HUD starts 24 DIP
-from the primary work area's left/top edges. New editors use standard
-Electron/Windows placement; valid saved positions still restore. The HUD is
-an explicit non-activating toolbar window with minimize/maximize disabled
-and no native document caption. This targets the owner-reported grey backing
-that returns when focus leaves the editor for a game. The transparent host,
-CSS corners and recording emphasis remain unchanged. The owner has since
-confirmed that the backing no longer appears; retain the focus regressions.
-
-**Recording emphasis (v0.13.1):** while recording, the HUD bubble becomes
-halfway more opaque toward 100%: 30% → 65%, 80% → 90%. It returns to the
-saved slider value as soon as recording ends, with a short opacity transition
-(disabled for reduced motion). The native host remains fully transparent.
-
-**Startup and identity preview (v0.13.0):** a lightweight, localized loading
-screen appears before React/Mantine initialize. The HUD has its own entry and
-no longer imports the editor or Mantine; it appears only after the recorder
-subscriptions are ready. This reduces duplicate loading, but Electron process
-startup still depends on the machine. The executable and editor use a custom
-microphone/speech-bubble icon; the existing tray microphone stays unchanged.
-
-**Transparent HUD (v0.12.1):** the HUD uses a fully transparent,
-frameless, never-focused host without native rounded corners or a thick frame.
-A rounded HTML bubble is painted inside a clear 2px gutter. The 10–100%
-slider changes the bubble's CSS opacity, not native window opacity. This
-differs from the earlier shared editor/HUD alpha-window attempts. The owner
-confirmed that this version resolved the corners on their Windows setup;
-preserve it and continue checking inactive/game behavior when changing windows.
-The History tab no longer repeats the recording count as a badge.
-
-**Tray preview (v0.12.0):** closing the editor hides it to the system tray;
-recording and the HUD stay active. Click the tray icon to reopen the editor,
-or right-click for **Open / Quit** (localized to the UI language). **Quit**
-and the editor's **Exit** button fully stop the app. Launching again brings
-the existing instance forward. At startup the HUD waits for the editor's
-first frame instead of appearing on its own before the editor is ready.
-
-**Preview refinement (v0.11.1):** HUD opacity now ranges from **10–100%**,
-retaining the 76% default and saved values. Microphone preparation text appears
-only after 400 ms to avoid flashing a transient message before recording.
-Recording/error status stays immediate; preparation still blocks a second
-start. Remaining native HUD corner artifacts are not considered fixed.
-
-**Two-window preview (v0.11.0):** the editor is a standard native window in the
-taskbar and Alt-Tab, with normal minimize/maximize/close controls. The separate
-HUD stays above other windows, never appears in the taskbar, and does not take
-keyboard focus during normal operation or movement. The editor owns the only
-recorder, including while minimized; the HUD receives display state only.
-The current preview hides the editor to tray on close (the original 0.11.0
-preview exited both windows). HUD position/opacity and the existing
-`InCharacter` settings/history are preserved. Input examples are allowed as
-placeholders; additional context now shows a localized WoW/night-elf example.
-Native Windows corner/focus behavior still requires owner validation.
-
-- **Push-to-talk:** hold the configured hotkey to record, release to finish.
-- **Recording guard:** accidental presses under **250 ms** are discarded. No audio Blob, recording history entry or OpenAI request is created for these taps. A quick word such as *«давай»* can still be processed.
-- **Conservative silence detection:** on recordings of **1.2 seconds or more**, SpeakInCharacter measures the microphone signal **locally**. If there is consistently almost no audio signal, it discards the recording before upload. This is **not a speech recognizer or voice-activity model**: background noise may pass through; exceptionally quiet speech could be discarded. Recordings between 250 ms and 1.2 seconds are **not** rejected by the silence check.
-- **Draft protection:** discarded recordings do not replace the previous transcript/reply or appear in History. No API charges are incurred for skipped recordings.
-- **One request at a time:** while OpenAI is processing, a new recording cannot begin.
-- **Transcription:** `gpt-4o-transcribe` recognizes speech in its original language(s).
-- **Rewrite:** `gpt-4.1-mini` generates one natural message in the selected **reply language**. The field is plain text, default **English**; input speech may use other languages.
-- **Additional context:** one optional multi-line prompt for the character, speaker quirks, game terms, scene and other disambiguating background. Existing separate character/situation fields are migrated when upgrading.
-- **Presets:** optional JSON speech-style presets (Dwarven, Pirate, Courtly). Select the active preset on the **Reply** screen.
-- **Style precedence:** preserve the original meaning first; use the chosen preset as a baseline; **Additional context overrides conflicting preset style instructions**, while compatible traits combine. For example, a pirate who stutters can sound both pirate-like and stuttered, but the original transcript is not stylized.
-- **Persistent local history:** recordings, audio, transcriptions, translated messages and estimated costs survive app restarts. History is not capped at 15 records; a generous safety limit applies (10,000 managed entries). Audio loads on demand to keep startup memory low. All archive data is stored locally inside the existing `InCharacter` user-data folder.
-- **UI languages:** Russian, English, French, Spanish, German, set independently from the reply language.
-- **HUD:** a tiny, translucent (content-sized, 44px native host height) click-through status panel with a recording indicator, spinner and completion check. Its position and the main panel's position persist between launches.
-
-**HUD polish (v0.10.2):** compact one-line status, no product-name heading, dynamically measured width, and inside-the-window rounded border. The center panel is the only scrolling region: its scrollbar stays between the native Mantine header and footer. The footer has a subtle 1px divider. System language on Windows uses the actual Windows user UI language from `GetUserDefaultUILanguage`, which may differ from app language preferences; unsupported languages still fall back to English.
-
-**Windows 11 window rendering (v0.10.4):** switched back to an **opaque native frameless window** with Windows-provided antialiased rounded corners. The mini-HUD still uses whole-window 76% opacity. This avoids the confirmed Electron 35 regression where transparent inactive windows show a rectangular ghost title bar. The former native `setShape` mask (pixelated) and the 2px transparent HUD margin were removed. This is a change of rendering strategy; validate its appearance on your Windows machine.
-
-**HUD opacity (v0.10.5):** Settings → Overlay now has a persistent **40–100% HUD opacity** slider (default 76%). It updates the HUD immediately through Electron `setOpacity` and never affects the main editor. On Windows 11 we also restored `WS_THICKFRAME` via `thickFrame: true` to allow native DWM rounded corners without returning to transparent windows and their ghost backing rectangle. Round-corner behavior still needs validation on the user's actual Windows configuration.
+The overlay shows recording and processing status without taking focus away from the game. Accepted recordings and their results are saved locally in History. Without an API key, recording and playback still work locally.
 
 ## Persistent history and speaking statistics (v0.10.0)
 
